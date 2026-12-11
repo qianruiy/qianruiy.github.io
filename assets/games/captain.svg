@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .shirt { fill: #78a6d2; }
+      .hair { fill: #5f7e9b; }
+      .shine { fill: #98bad9; }
+    }
+  </style>
+  <path class="shirt" fill="#365c80" d="M4 64V56H12V52H52V56H60V64Z"/>
+  <path fill="#f5f7fa" d="M20 52H44V56H40V60H24V56H20Z"/>
+  <path fill="#d6a17f" d="M24 44H40V56H24Z"/>
+  <path fill="#edc2a1" d="M12 16H52V28H56V40H52V44H48V48H16V44H12V40H8V28H12Z"/>
+  <path class="hair" fill="#17212a" d="M8 32V12H12V8H20V4H44V8H52V12H56V32H48V24H44V20H40V24H28V28H20V24H16V32Z"/>
+  <path class="shine" fill="#41566a" d="M20 12H32V16H20Z"/>
+  <path fill="#17212a" d="M20 32H24V40H20ZM40 32H44V40H40Z"/>
+</svg>

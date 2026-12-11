@@ -6,6 +6,37 @@ import test from 'node:test';
 const root = new URL('../', import.meta.url);
 const page = readFileSync(new URL('index.html', root), 'utf8');
 
+test('only the three sports in Outside Research trigger easter eggs', () => {
+  const misc = page.match(/<section id="misc"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const triggers = html => Array.from(html.matchAll(/data-egg="([^"]+)"/g), m => m[1]);
+  assert.deepEqual(triggers(misc), ['table-tennis', 'workout', 'tennis']);
+  assert.deepEqual(triggers(page), triggers(misc));
+});
+
+test('the sports entry can cancel a pending game without mounting a late court', async t => {
+  const buttons = new Map(Array.from(page.matchAll(/data-egg="[^"]+"/g),
+    ([attr]) => [`[${attr}]`, new EventTarget()]));
+  const trigger = buttons.get('[data-egg="table-tennis"]');
+  trigger.setAttribute = (key, value) => { trigger[key] = value; };
+  const section = Object.assign(new EventTarget(), { querySelector: key => buttons.get(key) });
+  const stage = { hidden: true, contains: () => false, replaceChildren() {} };
+  globalThis.window = new EventTarget();
+  globalThis.document = Object.assign(new EventTarget(), {
+    getElementById: id => ({ misc: section, 'egg-stage': stage })[id],
+  });
+  t.after(() => {
+    delete globalThis.document;
+    delete globalThis.window;
+  });
+  await import('../assets/easter-eggs.js');
+  trigger.dispatchEvent(new Event('click'));
+  assert.equal(trigger['aria-expanded'], 'true');
+  section.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  await import('../assets/games/table.js');
+  assert.equal(trigger['aria-expanded'], 'false');
+  assert.equal(stage.hidden, true);
+});
+
 test('the published CV matches the homepage and its download and share assets exist', () => {
   execFileSync(process.execPath, ['scripts/build.mjs', '--check'], { cwd: root });
   const cv = readFileSync(new URL('cv.html', root), 'utf8');
