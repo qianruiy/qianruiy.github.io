@@ -334,10 +334,137 @@ ul.bullets li::marker { color: var(--muted); font-size: 0.85em; }
 }
 
 /* Misc */
+#misc { position: relative; }
 .misc-text {
   margin: 0;
   font-size: 15.5px;
   color: var(--body);
+}
+.egg-trigger {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-bottom: 1px dotted #9eb0c0;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.egg-trigger:hover,
+.egg-trigger[aria-expanded="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.egg-float-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+  overflow: visible;
+}
+.egg-float-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.egg-float-note {
+  position: absolute;
+  top: calc(100% - 4px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 8px);
+  padding: 2px 7px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(23, 33, 42, 0.07);
+  font-family: 'IBM Plex Sans', Helvetica, sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  transition: opacity 0.3s ease;
+}
+/* The open court occupies the normal landing caption's space. */
+.egg-stage:not([hidden]) ~ .egg-float-layer .egg-float-note {
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+@starting-style {
+  .egg-float-note:not([hidden]) { opacity: 0; }
+}
+.egg-stage {
+  margin-top: 20px;
+  max-width: 608px;
+}
+.egg-stage[hidden] { display: none; }
+.egg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 8px;
+  font-family: 'IBM Plex Sans', Helvetica, sans-serif;
+}
+.egg-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  min-width: 0;
+}
+.egg-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.egg-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.egg-actions {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.egg-action-btn {
+  font-family: 'IBM Plex Sans', Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.egg-action-btn:hover {
+  color: var(--accent);
+}
+.egg-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  border: 1px solid var(--rule-soft);
+  cursor: pointer;
+  touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.egg-hint {
+  margin-top: 8px;
+  font-family: 'IBM Plex Sans', Helvetica, sans-serif;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 /* Footer */
@@ -649,9 +776,10 @@ footer {
     <section id="misc" aria-labelledby="misc-heading">
       <h2 id="misc-heading">Outside Research</h2>
       <p class="misc-text">
-        Outside of research, I love playing table tennis and currently serve as captain of the
-        Tsinghua CS table tennis team. I also enjoy working out and recently picked up tennis.
+        Outside of research, I love playing <button class="egg-trigger" type="button" data-egg="table-tennis" aria-controls="egg-stage" aria-expanded="false">table tennis</button> and currently serve as captain of the
+        Tsinghua CS table tennis team. I also enjoy <button class="egg-trigger" type="button" data-egg="workout">working out</button> and recently picked up <button class="egg-trigger" type="button" data-egg="tennis">tennis</button>.
       </p>
+      <div id="egg-stage" class="egg-stage" hidden aria-live="polite"></div>
     </section>
   </main>
 
@@ -662,5 +790,6 @@ footer {
 </div>
 
 <script type="module" src="assets/site.js"></script>
+<script type="module" src="assets/easter-eggs.js?v=2"></script>
 </body>
 </html>
