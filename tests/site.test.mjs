@@ -21,6 +21,15 @@ test('canonical URLs, social cards and the person profile use the Pages domain',
   }
 });
 
+test('robots advertises the sitemap and its URLs match the canonical pages', () => {
+  const robots = readFileSync(new URL('robots.txt', root), 'utf8');
+  const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
+  const canonical = [page, cv].map(html => html.match(/rel="canonical" href="([^"]+)"/)[1]);
+  assert.ok(robots.split(/\r?\n/).includes(`Sitemap: ${canonical[0]}sitemap.xml`));
+  const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+  assert.deepEqual(locations.sort(), canonical.sort());
+});
+
 test('only the three sports in Outside Research trigger easter eggs', () => {
   const misc = page.match(/<section id="misc"[^>]*>([\s\S]*?)<\/section>/)[1];
   const triggers = html => Array.from(html.matchAll(/data-egg="([^"]+)"/g), m => m[1]);
