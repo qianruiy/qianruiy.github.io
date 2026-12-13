@@ -25,9 +25,26 @@ test('canonical URLs, social cards and the person profile use the Pages domain',
   }
 });
 
+test('home and CV share one production-only tracker, excluding queries and fragments', () => {
+  const domain = readFileSync(new URL('CNAME', root), 'utf8').trim();
+  const ids = [page, cv].map(html => {
+    const tags = html.match(/<script\b[^>]*\bdata-website-id="[^"]+"[^>]*>/g);
+    assert.equal(tags?.length, 1);
+    const [tag] = tags;
+    assert.ok(tag.includes('src="https://cloud.umami.is/script.js"'));
+    assert.ok(tag.includes(`data-domains="${domain}"`));
+    for (const key of ['exclude-search', 'exclude-hash', 'do-not-track']) {
+      assert.ok(tag.includes(`data-${key}="true"`));
+    }
+    return tag.match(/data-website-id="([^"]+)"/)[1];
+  });
+  assert.equal(ids[0], ids[1]);
+});
+
 test('the 404 page resolves its assets and homepage from any missing path', () => {
   const notFound = readFileSync(new URL('404.html', root), 'utf8');
   assert.match(notFound, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(notFound, /data-website-id/);
   const missing = new URL('notes/unknown/page', root);
   const homeLink = notFound.match(/<a href="([^"]+)"/)[1];
   assert.equal(new URL(homeLink, missing).pathname, '/');

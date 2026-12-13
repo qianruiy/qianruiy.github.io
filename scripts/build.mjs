@@ -76,7 +76,9 @@ function render(name, html, args) {
 try {
   const pdf = join(dir, 'cv.pdf');
   const png = join(dir, 'share.png');
-  render('cv.html', cv.replace('<head>', `<head><base href="${root.href}">`), [
+  // Print the static résumé without loading analytics or interactive controls.
+  const printable = cv.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  render('cv.html', printable.replace('<head>', `<head><base href="${root.href}">`), [
     '--no-pdf-header-footer', `--print-to-pdf=${pdf}`,
   ]);
   render('share.html', share, ['--window-size=1200,630', `--screenshot=${png}`]);
