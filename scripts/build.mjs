@@ -10,7 +10,7 @@ const root = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name, root), 'utf8');
 const home = read('index.html');
 const profile = JSON.parse(home.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
-const [github] = profile.sameAs;
+const homepage = new URL(profile.url);
 
 // Reuse the homepage's four top-level sections verbatim, in résumé order.
 const sections = ['education', 'experience', 'publications', 'awards'].map(id => {
@@ -25,7 +25,7 @@ const content = `
     <h1>${profile.name}</h1>
     <address>
       <span class="email"><a href="${profile.email}">${profile.email.replace('mailto:', '')}</a></span><br>
-      <a href="${github}" target="_blank" rel="noopener">${github.replace('https://', '')}</a>
+      <a href="${homepage.href}">${homepage.host}</a>
     </address>
   </header>
 
@@ -59,7 +59,7 @@ const share = `<!doctype html>
 <header><img src="assets/favicon.svg" alt="Q"><div class="tiles">${'<i></i>'.repeat(16)}</div></header>
 <h1>${profile.name}</h1>
 <p>${profile.knowsAbout[0]}</p>
-<footer><span>Computer Science, ${profile.affiliation.name}</span><span>${new URL(profile.url).host}</span></footer>`;
+<footer><span>Computer Science, ${profile.affiliation.name}</span><span>${homepage.host}</span></footer>`;
 
 // Render local files with a disposable profile. Set CHROME to override the executable.
 const chrome = process.env.CHROME || (process.platform === 'darwin'

@@ -15,9 +15,25 @@ test('canonical URLs, social cards and the person profile use the Pages domain',
   assert.equal(person.image, `${home}assets/avatar.jpg`);
   assert.ok(page.includes(`<link rel="canonical" href="${home}">`));
   assert.ok(cv.includes(`<link rel="canonical" href="${home}cv">`));
+  const contacts = cv.match(/<address>([\s\S]*?)<\/address>/)[1];
+  assert.ok(contacts.includes(`<a href="${home}">${domain}</a>`));
+  assert.ok(contacts.includes(`href="${person.email}"`));
+  assert.doesNotMatch(contacts, /github\.com/);
   assert.ok(page.includes(`<meta property="og:url" content="${home}">`));
   for (const tag of ['property="og:image"', 'name="twitter:image"']) {
     assert.ok(page.includes(`<meta ${tag} content="${home}assets/share.png">`));
+  }
+});
+
+test('the 404 page resolves its assets and homepage from any missing path', () => {
+  const notFound = readFileSync(new URL('404.html', root), 'utf8');
+  assert.match(notFound, /<meta name="robots" content="noindex">/);
+  const missing = new URL('notes/unknown/page', root);
+  const homeLink = notFound.match(/<a href="([^"]+)"/)[1];
+  assert.equal(new URL(homeLink, missing).pathname, '/');
+  for (const [, href] of notFound.matchAll(/<link [^>]*href="([^"]+)"/g)) {
+    assert.ok(href.startsWith('/assets/'));
+    assert.ok(readFileSync(new URL(href.slice(1), root)).length > 0);
   }
 });
 
